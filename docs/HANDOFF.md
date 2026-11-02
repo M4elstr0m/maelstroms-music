@@ -2,13 +2,14 @@
 
 Where the project stands, what is verified, and what comes next. Update this file at the end of every working session. Decisions and their reasoning are in [adr/README.md](adr/README.md), verified engine facts in [ENGINE_NOTES.md](ENGINE_NOTES.md).
 
-## Snapshot (2026-10-16)
+## Snapshot (2026-11-02)
 
-- Version `1.1.0` released on 2026-10-15: Workshop item updated with `tools/workshop/steam_publish.py` (the game's uploader cannot ask its confirmation box on this Linux setup, ADR 0010), tag `v1.1.0` pushed, GitHub release created from the strict template. Never move a pushed tag.
+- Version `1.1.2` is the live Workshop version (published 2026-11-02 with `tools/workshop/steam_publish.py`, the game's uploader cannot ask its confirmation box on this Linux setup, ADR 0010). Tag `v1.1.2` exists locally. `v1.1.1` (the module split, GitHub only) is tagged and released on GitHub, and 1.1.2 carries its changes to the Workshop. Never move a pushed tag.
+- The maintainer's GitHub account was suspended on 2026-11-02, so nothing after `v1.1.1` (`93bcc99`) is pushed: local `main` is ahead of `origin/main`, the `v1.1.2` tag is not pushed, and there is no GitHub release for 1.1.2. When the account is back: push `main` and the tag, then create the release with `gh release create` (see `tools/workshop/README.md`). The Workshop page links a Discord server for support meanwhile.
 - The maintainer works on Arch Linux. The game is under `~/Games/Steam`, user data in `~/Zomboid`. The workspace folder that contains this repository and the addon repositories has `sync-mods.sh`, run it after every change (ADR 0002). Own published Workshop items are unsubscribed while testing.
 - Addons live next to this repository: `maelstroms-music-fallout-radio-addon` (radio stations), `maelstroms-music-rdr-addon` and `maelstroms-music-tlou-addon` (backgrounds, main menu, the TLOU one also ships the game over track "Grieving"). They are not git repositories except this one.
 
-- Branch `refactor/split-large-modules` (not merged, awaiting the maintainer's in game test) splits every file over about 150 lines into submodules, see the architecture map in `CLAUDE.md`. It adds characterisation tests for the scanner, json, frequency, sound, director and main menu (`tools/lua-tests`), and each split was checked against the output of the untouched code (`TRACE=1` prints the state at each step). Not covered by any test: `Hooks.lua`, `Discovery.lua`, `Warmup.lua`, `DeathMusic.lua`, `steam_publish.py` (reworked, never run after the split). Candidate not done: `Discovery.scan` visits about 1,700 squares every 100 ticks, `IsoCell.getProcessIsoObjects()` might replace it but whether every powered radio is in that list is unverified.
+- The module split of PR 52 (every file at most about 160 lines, see the architecture map in `CLAUDE.md`) is merged and live. It added characterisation tests for the scanner, json, frequency, sound, director and main menu (`tools/lua-tests`), and each split was checked against the output of the untouched code (`TRACE=1` prints the state at each step). Not covered by any test: `Hooks.lua`, `Discovery.lua`, `Warmup.lua`, `DeathMusic.lua`, and `steam_publish.py` has only been exercised by the 1.1.2 upload. Candidate not done: `Discovery.scan` visits about 1,700 squares every 100 ticks, `IsoCell.getProcessIsoObjects()` might replace it but whether every powered radio is in that list is unverified.
 
 ## What exists
 
