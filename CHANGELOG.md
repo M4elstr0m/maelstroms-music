@@ -4,6 +4,14 @@ All notable changes to Maelstrom's Music are listed here, newest first. The Work
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-02
+
+### Added
+- A Discord server for help and suggestions, the invite link is on the Workshop page
+
+### Changed
+- The code is split into smaller modules, with lower cost per frame for the stereo safe positioning, for the vanilla music mute and for reading station files, and no change in behaviour (#52, first tagged as 1.1.1)
+
 ## [1.1.1] - 2026-10-20
 
 ### Changed
