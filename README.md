@@ -26,7 +26,7 @@
 ## <p align="center">Please [star](https://github.com/M4elstr0m/maelstroms-music/stargazers) this repository if you find it useful ⭐</p>
 
 <h6>
-A Project Zomboid mod that turns your own mp3/ogg/flac/wav files into fully tunable radio stations, TV channels, an adaptive background soundtrack, and a custom main menu theme.
+A Project Zomboid mod that turns your own mp3/ogg/flac/wav files into fully tunable radio stations, TV channels, an adaptive background soundtrack, a custom main menu theme, and a custom game over music.
 
 No strange audio editing, no additional UIs, no sound-bank hacking, just audio files in mod folders.
 </h6>
@@ -55,6 +55,7 @@ One mod to rule them all. It should basically gather every music mods in one.
 - **Unlimited custom radio stations and TV channels**: Add as many as you like. New devices automatically get a random spread across the frequency range instead of always the same first few, so large libraries does not always show the first hundreds.
 - **Adaptive background soundtrack**: replace the vanilla OST with your own, scored on the same 0–10 "drama" scale the game already uses, so it reacts to danger exactly like vanilla music does.
 - **Custom main menu theme**: a single track that carries seamlessly through the loading screen into gameplay, with a smooth fade instead of a hard cut.
+- **Custom game over music**: replace the music that plays when your character dies with your own tracks, played at the music volume.
 - **Distance-based volume**: handheld radios, car radios, and stationary devices all fade naturally with distance, the same engine that powers vanilla radio/TV.
 - **Zero audio engineering**: just drop files in a folder next to a small JSON file. No sound-bank replacement, no base game files touched.
 
@@ -110,11 +111,11 @@ Radio stations and TV channels use the exact same convention: radio stations liv
    `.mp3`, `.ogg`, `.flac` and `.wav` all work.
 
 > [!CAUTION]
-> **Track filenames must not contain a comma (`,`).** This applies everywhere in this mod: radios, TV channels, backgrounds, and the main menu theme. A comma breaks Project Zomboid's own sound script parser and silently drops that track entirely. If your file came from somewhere with a name like `Song Title, Pt. 2.mp3`, just remove the comma.
+> **Track filenames must not contain a comma (`,`).** This applies everywhere in this mod: radios, TV channels, backgrounds, the main menu theme, and the game over music. A comma breaks Project Zomboid's own sound script parser and silently drops that track entirely. If your file came from somewhere with a name like `Song Title, Pt. 2.mp3`, just remove the comma.
 
 ### Forcing Track Order
 
-Radio stations and TV channels only - not backgrounds or the main menu theme. Normally, with `shuffle: true`, every track has an equal random chance of playing next. If you want one specific track to always play right after another - say, a short jingle or advert that announces the song coming up next - add a `sequences` list to the station's JSON:
+Radio stations and TV channels only - not backgrounds, the main menu theme or the game over music. Normally, with `shuffle: true`, every track has an equal random chance of playing next. If you want one specific track to always play right after another - say, a short jingle or advert that announces the song coming up next - add a `sequences` list to the station's JSON:
 
 ```json
 {
@@ -265,7 +266,7 @@ Turn on **Stereo safe positioning** and each radio and TV is heard from the left
 
 ## Addon Mods
 
-Other Workshop mod authors can ship their own radio stations, TV channels, background soundtrack, or main menu theme in a **separate** mod that plugs directly into Maelstrom's Music. Players just subscribe to both, no manual file copying involved.
+Other Workshop mod authors can ship their own radio stations, TV channels, background soundtrack, main menu theme, or game over music in a **separate** mod that plugs directly into Maelstrom's Music. Players just subscribe to both, no manual file copying involved.
 
 > [!NOTE]
 > This section is for mod authors publishing their own addon. If you're just adding your own music to your own game, you don't need any of this, in that case, see the sections above.
@@ -308,6 +309,7 @@ See [ADDONS.md](ADDONS.md) for the full addon creation guide.
 - [x] Add delay between Main Menu music replays & allow multiple main menu music
 - [x] Comptatibility with .flac files
 - [x] Allow ordering even with shuffle=true
+- [x] Custom game over music (played when your character dies)
 - [x] Fixes for issues reported by users, Options, and Viewpoint Project compatibility
 - [ ] Music VHS & CDs (vanilla integrated)
 - [ ] Display music title when it starts playing on radio

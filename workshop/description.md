@@ -1,12 +1,15 @@
 # Maelstrom's Music
 *Because the apocalypse deserves a soundtrack.*
 
-A Project Zomboid mod that lets you turn your own MP3, OGG, FLAC, or WAV files into fully tunable radio stations, TV channels, an adaptive background soundtrack, or a custom main menu theme.
+A Project Zomboid mod that lets you turn your own MP3, OGG, FLAC, or WAV files into fully tunable radio stations, TV channels, an adaptive background soundtrack, a custom main menu theme, or even the music that plays when you die.
 **No complex audio editing, no extra UIs, no sound-bank hacking: just drop audio files in your mod folder or install an addon.** Designed to merge a lot of music related features in a single mod.
 **Compatible with [Project Viewpoint](https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528)**, the first person view mod.
 
 **[Github Link 🔗](https://github.com/M4elstr0m/maelstroms-music)**
 **If you like my work**, please support it by liking and rewarding this item AND **starring my [Github repository](https://github.com/M4elstr0m/maelstroms-music)** ⭐
+
+**[Discord Link 🔗](https://discord.gg/T9r9vT7zWx)**
+If you need help or if the Github is inaccessible, try there.
 
 ---
 
@@ -17,6 +20,7 @@ Without any addon installed, this mod only adds on his own a sample radio statio
 - **Unlimited Radio & TV Stations:** Add as many as you like! Frequency numbers are randomly spread out so large music libraries won't clump together on lower channels.
 - **Adaptive Background OST:** Replaces vanilla background music with your own tracks mapped to the game's dynamic 0–10 "drama" scale (reacts live to zombie threats).
 - **Custom Main Menu Theme:** Seamlessly carries your custom menu music through the loading screen into gameplay.
+- **Custom Game Over Music:** Replace the music that plays when your character dies with your own tracks, played at your music volume.
 - **Distance-Based Volume:** Handhelds, car stereos, and stationary TVs naturally fade with distance using vanilla audio physics.
 - **Zero Engineering Needed (when using addons):** Drop your audio files into a folder alongside a tiny JSON configuration file.
 
@@ -58,6 +62,7 @@ Please refer to the project's **[Github](https://github.com/M4elstr0m/maelstroms
 - ✅ v1.0.3 - Add delay between Main Menu music replays & allow multiple main menu music
 - ✅ v1.0.6 - Compatibility with .flac files
 - ✅ v1.0.7 - Allow ordering even with shuffle=true
+- ✅ v1.0.8 - Custom game over music (played when your character dies)
 - ✅ v1.1.0 - Fixes for issues reported by users, Options, and Viewpoint Project compatibility
 - ⬜ Display music title when it starts playing on radio
 - ⬜ [NOT PLANNED FOR NOW] Music VHS and CDs (vanilla integrated)

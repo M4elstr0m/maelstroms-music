@@ -3,7 +3,7 @@
 
 # Maelstrom's Music - Addon Guide
 
-For Workshop mod authors who want to ship their own radio stations, TV channels, background soundtrack, or main menu theme that plugs directly into [Maelstrom's Music](README.md), without asking players to do anything beyond subscribing to both mods.
+For Workshop mod authors who want to ship their own radio stations, TV channels, background soundtrack, main menu theme, or game over music that plugs directly into [Maelstrom's Music](README.md), without asking players to do anything beyond subscribing to both mods.
 
 ## How it works
 
