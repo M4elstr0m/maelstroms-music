@@ -59,6 +59,7 @@ Verified facts about Project Zomboid Build 42 (tested on 42.20, 42.21 and 42.23)
 - Viewpoint (first person mod, Workshop id 3809306528) is a ZombieBuddy Java mod. It patches `fmod.fmod.FMODSoundEmitter.tick` and `fmod.fmod.SoundListener.tick` (`Patch_SoundEmitter`, `Patch_SoundListener`) and re-places 3D channels itself in `SoundLift` through `FMOD_Channel_Set3DAttributes`. Any sound whose positioning depends on the isometric player position instead of the active listener will misbehave with it.
 - ZombieBuddy mods declare `require=\ZombieBuddy`, `javaJarFile` and `javaPkgName` in `mod.info`. Only one jar per mod. The user is prompted to approve a new or changed jar (policy `prompt`, `deny-new` or `allow-all`), signing is optional. A jar under `media/java/client/` is skipped on dedicated servers. Adding a jar to this mod therefore adds a hard dependency on ZombieBuddy for every player.
 - Java classpath is fixed at launch (`ProjectZomboid64.json`), the game itself offers no way for a mod to load jars.
+- KnoxInventory (Workshop id 3816775774) patches `FMODSoundEmitter$Sound.getVolume` and multiplies by its `foreignGain` every sound whose master is `Music` or whose category contains "music" (and does not start with "Knox"). It sets that gain to 0 every frame while the player sits in a car whose radio is on. Radio and TV sounds therefore use the category `Maelstrom Radio`; soundtracks keep `Maelstrom Music` so it can still mute them under its own player. Read from its jar and Lua (1.0-beta).
 
 ## Steam Workshop
 

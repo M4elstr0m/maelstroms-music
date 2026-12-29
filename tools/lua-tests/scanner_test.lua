@@ -51,9 +51,17 @@ local sounds = 0
 for _ in pairs(World.sounds) do sounds = sounds + 1 end
 Support.equal("one sound is registered per track, without any file being written", sounds, 16)
 Support.equal("a radio track is a 3D sound with a distance range", World.sounds.MaelstromTrack_radio_example_1,
-    "sound MaelstromTrack_radio_example_1\n{\n\tcategory = Maelstrom Music,\n\tmaster = Ambient,\n\tis3D = true,\n\tclip\n\t{\n\t\tfile = media/radios/example/one.mp3,\n\t\tdistanceMin = 2,\n\t\tdistanceMax = 75,\n\t}\n}\n")
+    "sound MaelstromTrack_radio_example_1\n{\n\tcategory = Maelstrom Radio,\n\tmaster = Ambient,\n\tis3D = true,\n\tclip\n\t{\n\t\tfile = media/radios/example/one.mp3,\n\t\tdistanceMin = 2,\n\t\tdistanceMax = 75,\n\t}\n}\n")
 local calm = World.sounds.MaelstromTrack_bg_calm_1
 Support.check("a background track is a flat sound", calm:find("is3D = false,", 1, true) ~= nil and calm:find("distanceMin", 1, true) == nil)
+Support.check("no radio or TV sound can be mistaken for a soundtrack by another mod", (function()
+    for name, block in pairs(World.sounds) do
+        local device = name:find("^MaelstromTrack_radio_") or name:find("^MaelstromTrack_tv_")
+        if device and (block:lower():find("category = [^\n]*music") or block:find("master = Music", 1, true)) then return false end
+    end
+    return true
+end)())
+Support.check("a background keeps the music category", World.sounds.MaelstromTrack_bg_calm_1:find("category = Maelstrom Music,", 1, true) ~= nil)
 Support.check("a merged track points into its own addon folder", World.sounds.MaelstromTrack_radio_night_4:find("file = media/radios/nightfo/z.mp3,", 1, true) ~= nil)
 Support.check("pooled tracks live in their pool folder", World.sounds.MaelstromTrack_mainmenu_1:find("file = media/mainmenu/theme1.mp3,", 1, true) ~= nil
     and World.sounds.MaelstromTrack_death_1:find("file = media/deaths/dead/d1.mp3,", 1, true) ~= nil)
