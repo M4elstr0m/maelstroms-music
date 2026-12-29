@@ -101,6 +101,14 @@ def mod_version():
     return match.group(1).strip()
 
 
+def published_description(workshop_txt, mod_id):
+    """The description Steam receives for a workshop.txt: its lines plus the two the game appends."""
+    fields = [line.partition("=") for line in workshop_txt.split("\n")]
+    item_id = next(value for key, _, value in fields if key == "id")
+    description = "\n".join(value for key, _, value in fields if key == "description")
+    return f"{description}\n\nWorkshop ID: {item_id}\nMod ID: {mod_id}"
+
+
 def release_title():
     """The GitHub release title: the version and the Workshop title."""
     return f"v{mod_version()} - {load_item()['title']}"
