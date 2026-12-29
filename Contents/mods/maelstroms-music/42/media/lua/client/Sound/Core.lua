@@ -1,6 +1,7 @@
 require "Namespace"
 require "Log"
 require "Fader"
+require "SoundRegistry"
 
 MaelstromMusic.Sound = {
     emitter = nil,
@@ -45,7 +46,7 @@ function MaelstromMusic.Sound:play(sound)
         self.emitter = IsoWorld.instance:getFreeEmitter()
         self.emitter:setPos(self.x, self.y, self.z)
     end
-    if not GameSounds.isKnownSound(sound) then
+    if not MaelstromMusic.SoundRegistry.ensure(sound) then
         MaelstromMusic.Log.write("sound '" .. tostring(sound) .. "' isn't registered, can't play it.")
         return
     end

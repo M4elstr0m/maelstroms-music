@@ -9,9 +9,6 @@ local Scanner = MaelstromMusic.Scanner
 Scanner.run()
 
 local broadcasts, backgrounds = MaelstromMusic.Broadcasts, MaelstromMusic.Backgrounds
-local manifestPath = "maelstromsmusic/media/radios/_radios_manifest.txt"
-local scriptPath = "maelstromsmusic/media/scripts/GeneratedRadios.txt"
-
 local count = 0
 for _ in pairs(broadcasts) do count = count + 1 end
 Support.equal("radios and TVs of the base mod and the addon are registered", count, 4)
@@ -21,7 +18,7 @@ Support.equal("the scan is flagged complete", MaelstromMusic.ScanComplete, true)
 local example = broadcasts.radio_example
 Support.check("a radio keeps its title, kind and flags", example.title == "Example Radio" and example.kind == "radio" and example.shuffle and example.fade)
 Support.equal("only playable tracks are listed, sorted", table.concat(example.trackFiles, ","), "one.mp3,two.ogg")
-Support.equal("the sound names follow the station id", example.tracks[2], "BroadcastTrack_radio_example_2")
+Support.equal("the sound names follow the station id", example.tracks[2], "MaelstromTrack_radio_example_2")
 Support.equal("an automatic frequency is hashed from the id", example.frequency, 88600)
 Support.equal("presets are on by default", example.autoPreset, true)
 
@@ -46,40 +43,25 @@ Support.check("a background keeps its drama and shuffle", backgrounds.bg_calm.dr
 
 local menu = MaelstromMusic.MainMenuStation
 Support.equal("main menu tracks of all sources are pooled", table.concat(menu.trackFiles, ","), "theme1.mp3,theme2.flac,fallout.mp3")
-Support.check("a pooled station shuffles", menu.shuffle == true and menu.tracks[3] == "BroadcastTrack_mainmenu_3")
+Support.check("a pooled station shuffles", menu.shuffle == true and menu.tracks[3] == "MaelstromTrack_mainmenu_3")
 local death = MaelstromMusic.DeathStation
 Support.equal("game over tracks are pooled", table.concat(death.trackFiles, ","), "d1.mp3,d2.ogg")
 
-local manifest = World.written[manifestPath]
-Support.equal("the manifest lists every station sorted", manifest, table.concat({
-    "schema|6",
-    "bg_calm|Calm|true|c1.mp3,c2.mp3",
-    "bg_tense|Tense|false|t1.mp3",
-    "death|Game Over|true|d1.mp3,d2.ogg",
-    "mainmenu|Main Menu Theme|true|theme1.mp3,theme2.flac,fallout.mp3",
-    "radio_example|Example Radio|true|one.mp3,two.ogg",
-    "radio_fallout_galaxy|Galaxy News|false|g1.mp3",
-    "radio_night|Night FM|false|a.mp3,b.mp3,x.mp3,z.mp3",
-    "tv_tvnews|News TV|false|n1.mp3",
-}, "\n"))
-
-local script = World.written[scriptPath]
 local sounds = 0
-for _ in script:gmatch("\tsound BroadcastTrack_") do sounds = sounds + 1 end
-Support.equal("the script defines one sound per track", sounds, 16)
-Support.check("the script is one module", script:find("^module MaelstromMusic\n{\n") ~= nil and script:find("}\n$") ~= nil)
-Support.check("a radio track is a 3D sound with a distance range",
-    script:find("sound BroadcastTrack_radio_example_1\n\t{\n\t\tcategory = Maelstrom Music,\n\t\tmaster = Ambient,\n\t\tis3D = true,\n\t\tclip\n\t\t{\n\t\t\tfile = media/radios/example/one.mp3,\n\t\t\tdistanceMin = 2,\n\t\t\tdistanceMax = 75,\n", 1, true) ~= nil)
-Support.check("a background track is a flat sound", script:find("is3D = false,\n\t\tclip\n\t\t{\n\t\t\tfile = media/backgrounds/calm/c1.mp3,\n\t\t\tdistanceMax = 75,\n", 1, true) ~= nil)
-Support.check("a merged track points into its own addon folder", script:find("file = media/radios/nightfo/z.mp3,", 1, true) ~= nil)
-Support.check("pooled tracks live in their pool folder", script:find("file = media/mainmenu/theme1.mp3,", 1, true) ~= nil and script:find("file = media/deaths/dead/d1.mp3,", 1, true) ~= nil)
-Support.equal("the first run reloads the sounds", World.reloads, 1)
+for _ in pairs(World.sounds) do sounds = sounds + 1 end
+Support.equal("one sound is registered per track, without any file being written", sounds, 16)
+Support.equal("a radio track is a 3D sound with a distance range", World.sounds.MaelstromTrack_radio_example_1,
+    "sound MaelstromTrack_radio_example_1\n{\n\tcategory = Maelstrom Music,\n\tmaster = Ambient,\n\tis3D = true,\n\tclip\n\t{\n\t\tfile = media/radios/example/one.mp3,\n\t\tdistanceMin = 2,\n\t\tdistanceMax = 75,\n\t}\n}\n")
+local calm = World.sounds.MaelstromTrack_bg_calm_1
+Support.check("a background track is a flat sound", calm:find("is3D = false,", 1, true) ~= nil and calm:find("distanceMin", 1, true) == nil)
+Support.check("a merged track points into its own addon folder", World.sounds.MaelstromTrack_radio_night_4:find("file = media/radios/nightfo/z.mp3,", 1, true) ~= nil)
+Support.check("pooled tracks live in their pool folder", World.sounds.MaelstromTrack_mainmenu_1:find("file = media/mainmenu/theme1.mp3,", 1, true) ~= nil
+    and World.sounds.MaelstromTrack_death_1:find("file = media/deaths/dead/d1.mp3,", 1, true) ~= nil)
 
-Support.trace("manifest", manifest)
-Support.trace("script", script)
+for name, block in pairs(World.sounds) do Support.trace(name, (block:gsub("\n", " "))) end
 
 Scanner.run()
-Support.equal("an unchanged scan does not regenerate anything", World.reloads, 1)
+Support.equal("a second scan registers every sound again", World.registrations, 32)
 Support.equal("the same scan assigns the same frequencies", MaelstromMusic.Broadcasts.radio_example.frequency, 88600)
 
 Support.finish()

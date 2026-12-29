@@ -1,5 +1,6 @@
 require "Namespace"
 require "Log"
+require "SoundRegistry"
 
 MaelstromMusic.Playback.Warmup = {}
 
@@ -14,7 +15,7 @@ local phase = PHASE_MENU
 
 -- Decodes a track by playing it silently for an instant, which fills the sound cache of the engine.
 local function warmTrack(soundName)
-    if not GameSounds.isKnownSound(soundName) then
+    if not MaelstromMusic.SoundRegistry.ensure(soundName) then
         return false
     end
     local gameSound = GameSounds.getSound(soundName)

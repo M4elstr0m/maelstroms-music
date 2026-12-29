@@ -1,5 +1,5 @@
--- In memory mods and engine functions for the scanner test: a base mod, a merging addon, and three addons that must be ignored.
-local World = { written = {}, reloads = 0 }
+-- In memory mods and engine functions (42.23, without any mod file writer) for the scanner test: a base mod, a merging addon, and three addons that must be ignored.
+local World = { sounds = {}, registrations = 0 }
 
 local MARKER = '{"addon": "maelstroms-music-addon", "apiVersion": 1}'
 local files = {
@@ -59,7 +59,7 @@ end
 local function virtualPath(modId, path) return modId .. "/" .. path end
 
 getModFileReader = function(modId, path)
-    local text = World.written[virtualPath(modId, path)] or contents[virtualPath(modId, path)] or (files[modId] and files[modId][path])
+    local text = contents[virtualPath(modId, path)] or (files[modId] and files[modId][path])
     if type(text) ~= "string" then return nil end
     local lines, cursor = {}, 0
     for line in (text .. "\n"):gmatch("(.-)\n") do lines[#lines + 1] = line end
@@ -72,17 +72,23 @@ listFilesInModDirectory = function(modId, path)
     return javaList(listing)
 end
 
-getModFileWriter = function(modId, path)
-    local buffer = {}
-    return { write = function(_, text) buffer[#buffer + 1] = text end,
-             close = function() World.written[virtualPath(modId, path)] = table.concat(buffer) end }
-end
-
 getActivatedMods = function() return javaList(activated) end
 getModInfoByID = function(modId)
     if not requirements[modId] then return nil end
     return { getRequire = function() return javaList(requirements[modId]) end, getName = function() return names[modId] or modId end }
 end
-reloadSoundFiles = function() World.reloads = World.reloads + 1 end
+
+GameSoundScript = { new = function()
+    local script = {}
+    function script:Load(name, block) script.name, script.block = name, block end
+    return script
+end }
+GameSounds = {
+    OnReloadSound = function(script)
+        World.sounds[script.name] = script.block
+        World.registrations = World.registrations + 1
+    end,
+    isKnownSound = function(name) return World.sounds[name] ~= nil end,
+}
 
 return World
