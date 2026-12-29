@@ -20,6 +20,7 @@ CHANGELOG.md                 single source of the release notes and the Workshop
 README.md, ADDONS.md         user and addon author documentation
 docs/                        developer notes: ENGINE_NOTES.md, HANDOFF.md, adr/ (not shipped to the Workshop)
 tools/fmod-lab/              offline FMOD probes (pan and occlusion), see its README
+tools/game-harness/          runs the real game unattended and measures what the mod plays, see its README
 tools/lua-tests/             stubbed engine tests of the scanner, playback, music and json logic
 tools/workshop/              builds workshop.txt and the change note from the sources above, see its README
 ```
@@ -79,7 +80,7 @@ Lua runs on Kahlua (a Lua 5.1 style VM embedded in the game), not stock Lua:
 2. Do not guess engine behaviour. Decompile the game and read the bytecode (see "Decompiling the game"). Do not hesitate to do this, it is how most real root causes were found.
 3. After a fix, state its blast radius on the other audio systems (radios, backgrounds, main menu). Several early fixes regressed other systems.
 4. Check @docs/ENGINE_NOTES.md "Approaches that failed" before proposing a design, to avoid repeating a dead end.
-5. Syntax check every edited Lua file: `luac5.1 -p <file>`, and run every `lua5.1 tools/lua-tests/<name>_test.lua` from the repository root (stubbed engine, assertions on the logic, `TRACE=1` prints the state at each step to compare two versions of a refactor). Anything about sound is checked with `tools/fmod-lab`. Then verify in game and read the console log.
+5. Syntax check every edited Lua file: `luac5.1 -p <file>`, and run every `lua5.1 tools/lua-tests/<name>_test.lua` from the repository root (stubbed engine, assertions on the logic, `TRACE=1` prints the state at each step to compare two versions of a refactor). Anything about sound is checked with `tools/fmod-lab`, and end to end with `tools/game-harness`, which runs the real game unattended and measures its output (both views, see its README). Then verify in game and read the console log.
 
 ## Decompiling the game
 
