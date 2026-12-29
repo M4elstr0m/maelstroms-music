@@ -124,6 +124,83 @@ local function stereoSafe(value)
     PZAPI.ModOptions:getOptions("maelstromsmusic"):getOption("stereoSafePositioning"):setValue(value)
 end
 
+-- Direction the listener faces: the look angle in a Viewpoint first or third person view, else up the screen.
+local function facing()
+    local nextView = Viewpoint and Viewpoint.View and Viewpoint.View.next()
+    if nextView == "third" or nextView == "isometric" then
+        return getPlayer():getLookAngleRadians()
+    end
+    return math.atan2(-1, -1)
+end
+
+-- Places a switched off radio or television, as a moveable object, 45 degrees off the facing direction.
+-- A source dead ahead or behind is silent on PulseAudio without stereo safe positioning (ADR 0009).
+local function place(class, sprite, itemType, distance)
+    local player = getPlayer()
+    local angle = facing() + math.pi / 4
+    local square = getCell():getGridSquare(player:getX() + distance * math.cos(angle), player:getY() + distance * math.sin(angle), 0)
+    report("state placed " .. itemType .. " at " .. tostring(square:getX()) .. "," .. tostring(square:getY())
+        .. " facing=" .. tostring(facing()) .. " player=" .. tostring(player:getX()) .. "," .. tostring(player:getY()))
+    local object = class.new(getCell(), square, getSprite(sprite))
+    object:setDeviceData(object:cloneDeviceDataFromItem(itemType))
+    square:AddSpecialObject(object)
+    -- Test only: there is no mains power outdoors, so every device runs on a battery.
+    local deviceData = object:getDeviceData()
+    deviceData:setIsBatteryPowered(true)
+    deviceData:setHasBattery(true)
+    deviceData:setPower(1.0)
+    deviceData:setDeviceVolume(1.0)
+    return object
+end
+
+-- Runs one action of the vanilla radio window on a device, as a click would.
+local function radioAction(device, mode, value)
+    local action = ISRadioAction:new(mode, getPlayer(), device, value)
+    action["perform" .. mode](action)
+end
+
+-- Opens the vanilla radio window on a device, reports its presets and closes it.
+local function readPresets(device, label)
+    ISRadioWindow.activate(getPlayer(), device)
+    local presets = device:getDeviceData():getDevicePresets():getPresets()
+    local names = {}
+    for index = 0, presets:size() - 1 do
+        names[#names + 1] = presets:get(index):getName()
+    end
+    report("state presets " .. label .. ": " .. table.concat(names, " / "))
+    for _, window in pairs(ISRadioWindow.instances or {}) do
+        window:close()
+    end
+end
+
+local placedRadio, television
+
+-- Plans a placed radio and a television, driven only through the vanilla actions.
+local function planDevices(staged, suffix)
+    step(1, function() stereoSafe(staged) end)
+    step(2, function()
+        placedRadio = placedRadio or place(IsoRadio, "appliances_radio_01_0", "Base.RadioRed", 3)
+        placedRadio:getDeviceData():setChannel(config.frequency)
+        readPresets(placedRadio, "radio")
+    end)
+    step(5, function() radioAction(placedRadio, "ToggleOnOff") end)
+    phase("radio_on" .. suffix, 8)
+    step(2, function() radioAction(placedRadio, "SetChannel", 88600) end)
+    step(3, function() radioAction(placedRadio, "SetChannel", config.frequency) end)
+    phase("radio_tuned" .. suffix, 8)
+    step(3, function() radioAction(placedRadio, "ToggleOnOff") end)
+    step(2, function()
+        television = television or place(IsoTelevision, "appliances_television_01_0", "Base.TvBlack", 4)
+        television:getDeviceData():setChannel(config.tvFrequency)
+        readPresets(television, "television")
+    end)
+    step(6, function() radioAction(television, "ToggleOnOff") end)
+    phase("tv_on" .. suffix, 8)
+    step(3, function() radioAction(television, "SetChannel", config.tvFrequency) end)
+    phase("tv_tuned" .. suffix, 8)
+    step(3, function() radioAction(television, "ToggleOnOff") end)
+end
+
 -- Cycles the Viewpoint view until it is the wanted one.
 local function selectView(nextWhenWanted)
     for _ = 1, 3 do
@@ -159,6 +236,9 @@ local function plan()
         step(5, holdRadio)
         phase("held" .. suffix, 8)
         step(3, dropRadio)
+    end
+    for _, staged in ipairs(config.stereo) do
+        planDevices(staged, staged and "_stereo" or "")
     end
     step(3, function()
         local player = getPlayer()

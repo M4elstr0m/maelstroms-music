@@ -156,7 +156,7 @@ def report(events, audio):
             starts[name] = offset // frame
         elif kind == "end" and name in starts:
             part = data[starts[name] + RATE: offset // frame - RATE // 3]
-            frequency = lab_profile.OTHER_TONES_HZ.get(name, lab_profile.TONE_HZ)
+            frequency = lab_profile.TV_TONE_HZ if name.startswith("tv_") else lab_profile.OTHER_TONES_HZ.get(name, lab_profile.TONE_HZ)
             left, right = tone_level(part[:, 0], frequency), tone_level(part[:, 1], frequency)
             heard = "yes" if max(left, right) > -60 else "NO"
             print(f"{name:24s} {left:8.1f} {right:9.1f}  {heard}")

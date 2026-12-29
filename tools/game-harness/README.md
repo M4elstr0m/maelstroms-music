@@ -15,9 +15,11 @@ A run takes a few minutes. It builds a throwaway user folder (`~/.cache/maelstro
 | `car_inside`, `car_again` | driver seat, car radio on | heard |
 | `car_outside` | a few tiles from the car | heard with stereo safe positioning; without it, can be silent on PulseAudio (ADR 0009) |
 | `held` | portable radio in hand | heard |
+| `radio_on`, `radio_tuned` | radio placed in the world, switched on then retuned through the radio actions | heard |
+| `tv_on`, `tv_tuned` | television placed in the world, the same way | heard |
 | `death` | game over music | heard |
 
-The `_stereo` phases repeat the radio ones with stereo safe positioning on.
+The `_stereo` phases repeat the device ones with stereo safe positioning on. The radio window is also opened on the placed devices and their presets are printed. Not covered: walls and floors (muffling), multiplayer, and range.
 
 | Option | Values |
 | - | - |

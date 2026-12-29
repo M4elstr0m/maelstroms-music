@@ -8,6 +8,8 @@ HARNESS = Path(__file__).resolve().parent / "mod" / "mmharness"
 REAL_PROFILE = Path("~/Zomboid").expanduser()
 TONE_HZ = 1234
 OTHER_TONES_HZ = {"menu": 2345, "background": 3456, "death": 4567}
+TV_TONE_HZ = 5678
+TV_FREQUENCY = 210000
 TONE_SECONDS = 420
 FREQUENCY = 100000
 NEXT_VIEW = {"vanilla": None, "first": "third", "third": "isometric", "isometric": "first"}
@@ -61,6 +63,8 @@ def write_tone_addon(profile):
     write(root / "common" / "media" / "radios" / "tone.json", '{"title": "Harness Tone", "frequency": %g}\n' % (FREQUENCY / 1000))
     media = root / "common" / "media"
     write_tone(media / "radios" / "tone" / "tone.ogg", TONE_HZ)
+    write(media / "televisions" / "tv.json", '{"title": "Harness TV", "frequency": %g}\n' % (TV_FREQUENCY / 1000))
+    write_tone(media / "televisions" / "tv" / "tv.ogg", TV_TONE_HZ)
     write_tone(media / "mainmenu" / "menu.ogg", OTHER_TONES_HZ["menu"])
     write(media / "backgrounds" / "calm.json", '{"title": "Harness calm", "drama": 0}\n')
     write_tone(media / "backgrounds" / "calm" / "calm.ogg", OTHER_TONES_HZ["background"])
@@ -91,8 +95,8 @@ def build(profile, contents, view, stereo, mods, without):
     write_tone_addon(profile)
     next_view = NEXT_VIEW[view]
     write(profile / "mods" / "mmharness" / "42" / "media" / "lua" / "client" / "MMHarnessConfig.lua",
-          "MMHarnessConfig = { frequency = %d, viewpointNext = %s, stereo = { %s } }\n"
-          % (FREQUENCY, f'"{next_view}"' if next_view else "nil", STEREO[stereo]))
+          "MMHarnessConfig = { frequency = %d, tvFrequency = %d, viewpointNext = %s, stereo = { %s } }\n"
+          % (FREQUENCY, TV_FREQUENCY, f'"{next_view}"' if next_view else "nil", STEREO[stereo]))
     listed = "".join(f"    mod = {mod},\n" for mod in enabled)
     write(profile / "mods" / "default.txt", "VERSION = 1,\n\nmods\n{\n" + listed + "}\n\nmaps\n{\n}\n")
     write_options(profile)
