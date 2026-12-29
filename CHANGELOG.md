@@ -4,6 +4,8 @@ All notable changes to Maelstrom's Music are listed here, newest first. The Work
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-30
+
 ### Fixed
 - No sound at all on Project Zomboid 42.23: the game removed the function the mod used to write its list of sounds, which are now registered directly in memory (#54)
 - Newly added music no longer needs the game to be started twice before it plays
