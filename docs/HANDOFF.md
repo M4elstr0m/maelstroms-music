@@ -6,6 +6,8 @@ Where the project stands, what is verified, and what comes next. Update this fil
 
 - Project Zomboid 42.23 broke every new install of 1.1.2: `getModFileWriter` is gone, so no sound script was written (ADR 0011). Branch `fix/register-sounds-in-memory` registers the sounds in memory instead. Not merged, not published. Next: version 1.1.3, merge, publish, when the maintainer asks.
 - Radios silent inside a vehicle were KnoxInventory muting every sound whose category says "music" (ENGINE_NOTES, third party interaction). Radio and TV sounds now use `Maelstrom Radio`. Read from its code, never run: its jar awaited the maintainer's ZombieBuddy approval, so confirming with KnoxInventory enabled is the one open check.
+- The nearby device scan missed televisions (they are not radios in the engine), so a TV switched on or left on was silent until the channel was changed. Fixed, seen in game in the harness, which now also covers a placed radio and TV through the radio actions.
+- Never exercised anywhere: walls and floors, driving, walking out of range, a track ending and the next one starting, quit to menu and reload, multiplayer, a subscribed Workshop install.
 - `tools/game-harness` runs the real game unattended and measures its output. On 2026-12-29 menu theme, background, car inside and outside, held radio and game over were heard in the vanilla view and in Viewpoint first person, and with the maintainer's mod list (without KnoxInventory) in Viewpoint's isometric view. Outside the car without stereo safe positioning is silent on PulseAudio in the vanilla view, the known truncation (ADR 0009).
 - On 42.23 an old install keeps playing only from its leftover generated script, do not delete it until 1.1.3 is installed.
 
