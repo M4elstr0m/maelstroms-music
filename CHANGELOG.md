@@ -8,6 +8,7 @@ All notable changes to Maelstrom's Music are listed here, newest first. The Work
 - No sound at all on Project Zomboid 42.23: the game removed the function the mod used to write its list of sounds, which are now registered directly in memory
 - Newly added music no longer needs the game to be started twice before it plays
 - Radios and TVs are no longer silent inside a vehicle when KnoxInventory is enabled
+- A television that was switched on, or left on, already tuned to one of the mod's channels now plays without changing the channel first
 
 ## [1.1.2] - 2026-11-02
 
