@@ -2,7 +2,12 @@
 
 Where the project stands, what is verified, and what comes next. Update this file at the end of every working session. Decisions and their reasoning are in [adr/README.md](adr/README.md), verified engine facts in [ENGINE_NOTES.md](ENGINE_NOTES.md).
 
-## Snapshot (2026-11-02)
+## Snapshot (2026-12-29)
+
+- Project Zomboid 42.23 broke every new install of 1.1.2: `getModFileWriter` is gone, so no sound script was written (ADR 0011). Branch `fix/register-sounds-in-memory` registers the sounds in memory instead. It is not merged and not published: it awaits the maintainer's in game test on 42.23. The registration was checked against the game's own classes outside the game, Lua reaching them in game and audible playback are not verified. After the test: version 1.1.3, merge, publish.
+- On 42.23 an old install keeps playing only from its leftover generated script, do not delete it until 1.1.3 is installed.
+
+## Earlier snapshot (2026-11-02)
 
 - Version `1.1.2` is the live Workshop version (published 2026-11-02 with `tools/workshop/steam_publish.py`, the game's uploader cannot ask its confirmation box on this Linux setup, ADR 0010). Tag `v1.1.2` exists locally. `v1.1.1` (the module split, GitHub only) is tagged and released on GitHub, and 1.1.2 carries its changes to the Workshop. Never move a pushed tag.
 - The maintainer's GitHub account was suspended on 2026-11-02, so nothing after `v1.1.1` (`93bcc99`) is pushed: local `main` is ahead of `origin/main`, the `v1.1.2` tag is not pushed, and there is no GitHub release for 1.1.2. When the account is back: push `main` and the tag, then create the release with `gh release create` (see `tools/workshop/README.md`). The Workshop page links a Discord server for support meanwhile.

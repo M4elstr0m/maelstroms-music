@@ -17,4 +17,4 @@ Development moved to Linux. The obvious setup, symlinking each repository into `
 
 ## Consequences
 
-Every test needs a sync, and a script change needs the game to be started twice (the first launch regenerates the script, the second loads it).
+Every test needs a sync. Since 0011 a change of content needs one start of the game, not two.

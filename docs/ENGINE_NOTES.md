@@ -1,6 +1,6 @@
 # Engine notes
 
-Verified facts about Project Zomboid Build 42 (tested on 42.20 and 42.21) that shaped this mod. Each item was confirmed by reading the game bytecode or the native libraries, not assumed. Re-verify after a major game update.
+Verified facts about Project Zomboid Build 42 (tested on 42.20, 42.21 and 42.23) that shaped this mod. Each item was confirmed by reading the game bytecode or the native libraries, not assumed. Re-verify after a major game update.
 
 ## Sound engine
 
@@ -14,7 +14,7 @@ Verified facts about Project Zomboid Build 42 (tested on 42.20 and 42.21) that s
 - The game's native layer sets the FMOD software format to 5.1 at 32000 Hz (`FMOD_System_SetSoftwareFormat(rate, 5POINT1, 0)` inside `libfmodintegration64.so`) and selects no output type. On a PipeWire or PulseAudio stereo device FMOD uses its PulseAudio output (driver speaker mode stereo), and only the front left and front right speakers of the mix reach the ears: the centre and the surrounds are dropped. The ALSA output folds down correctly. A mono 3D source is therefore silent dead ahead (centre speaker) and behind (surrounds), and audible only about 15 to 80 degrees on each side. Measured with `tools/fmod-lab` (`stage_probe.py`, and a real PulseAudio run recording the sink monitor). Lua cannot change the output. See ADR 0009.
 - The occlusion of a 3D file sound depends only on the grid square under the emitter position, which is also what panning uses. For a parent that is not an `IsoWindow` or `IsoDoor` the rule is: sound in a room, listener outdoors 0.33; other room 0.24; other building 1.0; room on another level 0.6; sound outdoors, listener in a room 0.79; plus 0.4 when the square is not in line of sight (`isCouldSee`) and is not the listener's own square; times 1.3 on another floor; capped at 0.9. An unloaded square uses the meta grid room: 1.0 for a room, plus 0.94 (listener in a room) or 0.6 (outdoors). Reproduced in `Playback/Occlusion.lua`.
 - The volume modifier of a device depends on its mode (held 0.6, inside a vehicle 0.8, outside a vehicle 0.3, in the world 0.4) and is re-evaluated on every update. It used to be fixed when a track started, which left a car radio at the inside value after the player got out.
-- `SCHEMA_VERSION` in `Scanner/Script.lua` forces existing installs to regenerate the script when the generator output changes.
+- A sound can be registered without a script file: `GameSoundScript.new():Load(name, block)` then `GameSounds.OnReloadSound(script)`, which replaces a sound of the same name. `GameSounds.Reset` drops them all. `ScriptManager.ParseScript` is not usable, `ScriptLoadMode` is not exposed to Lua (ADR 0011).
 - `Events.OnRenderTick` is the only Lua tick that fires in every state (menu, loading screen, in game). `Events.OnTick` does not fire at the main menu.
 - Fades are manual volume ramps driven by `getTimestampMs()`. The emitter has no fade, position or length API.
 - `getCore():getOptionMusicVolume()` returns an integer from 0 to 10. FMOD expects 0 to 1.
@@ -33,7 +33,7 @@ Verified facts about Project Zomboid Build 42 (tested on 42.20 and 42.21) that s
 - `getModInfo(id)` treats its argument as a directory name. Use `getModInfoByID(id)`.
 - `OnModsModified` is a file watcher event, not a "mods toggled" event.
 - Toggling a mod or choosing "Quit to Menu" runs `Core.ResetLua()`: all Lua is wiped (`wipeRecurse` destroys nested global tables as well as locals) and reloaded first, then `OnGameBoot`, `OnMainMenuEnter` and `OnResetLua` fire on the fresh environment. Cleanup hooked on `OnMainMenuEnter` therefore runs too late. `Director.lua` and `Tick.lua` poll `getPlayer() == nil` on `OnRenderTick` to release sounds immediately.
-- `getModFileWriter` always writes into the mod's `common/` folder, never the versioned folder. Generated files (`GeneratedRadios.txt`, the manifest) live there and are git-ignored.
+- 42.23 removed `getModFileWriter`, a mod can no longer write into its own folder (`getFileWriter` writes under the user `Lua` folder only). `getModFileReader` and `listFilesInModDirectory` remain.
 - `ScriptManager.Load` resolves each mod directory with `getCanonicalFile()`, lowercases it and relativizes script paths against it. A mod directory reached through a symlink therefore cannot load its script files: the log shows `ScriptManager.Load> Exception thrown` with a `FileNotFoundException` on a lowercased path, Lua still runs, and every generated sound is missing.
 - A `%%` in a `PZAPI.ModOptions` label makes `Translator.getText` throw (`UnknownFormatConversionException` inside `reportMissingArgumentsFromPastAbuse`), which aborts building the whole Mods options page. Labels and tooltips of this mod must not contain `%`.
 - `getActivatedMods`, `getModFileReader` and `listFilesInModDirectory` take an explicit mod ID, so the mod can read files of any active addon without its cooperation.
@@ -52,7 +52,7 @@ Verified facts about Project Zomboid Build 42 (tested on 42.20 and 42.21) that s
 
 - Cached playback entries (`Playback/Cache.lua`) hold direct references to the device and its `deviceData`. Nothing validates that the device still exists in the world, so a device removed from the world (picked up, destroyed) must be detected explicitly.
 - `RWMChannel.readPresets` and `RWMChannelTV.readPresets` are wrapped to inject presets. `ISRadioAction.performSetChannel` is wrapped to start and switch stations.
-- Multiplayer: `GeneratedRadios.txt` is regenerated locally from the active addons, so a client and server with different addon sets trip the game's own content integrity check. This is expected and not fixable from the mod.
+- Multiplayer: a `GeneratedRadios.txt` left by a version up to 1.1.2 is still loaded as a script, so a client that has one and a server that does not can trip the game's content integrity check. Deleting the leftover file fixes it.
 
 ## Third party interaction
 
