@@ -25,4 +25,4 @@ harness view="vanilla" *args:
 
 # Release the version of mod.info to Steam and GitHub. A dry run unless mode is --publish
 release mode="--dry-run":
-    tools/release.sh {{ mode }}
+    bash tools/release.sh {{ mode }}
