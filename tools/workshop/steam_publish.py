@@ -3,11 +3,13 @@
 usage: python3 tools/workshop/steam_publish.py            dry run: prepares the update like the game, submits nothing
        python3 tools/workshop/steam_publish.py --submit   publishes the update
 
-Reads the staging folder written by `sync-mods.sh release` (~/Zomboid/Workshop/<repository folder name>), the change
-note of the version in mod.info from CHANGELOG.md, and uses the Steam session logged in on this machine (no password).
+Uploads the folder PZ_STAGING points at (`just release` exports the committed files there), by default the staging
+folder written by `sync-mods.sh release`. The change note is the CHANGELOG.md section of the version in mod.info, and
+the Steam session logged in on this machine is used (no password). Exits with an error when Steam refuses the update.
 PZ_NATIVES points at the game's natives folder when it is not in the default Steam library.
 """
 import ctypes
+import os
 import re
 import sys
 import time
@@ -20,7 +22,7 @@ import steam_api
 from steam_api import APP_ID, INVALID_HANDLE, SUBMIT_ITEM_UPDATE_RESULT, StringArray, SubmitResult, c_char_p, u64
 
 ROOT = Path(__file__).resolve().parents[2]
-STAGING = Path.home() / "Zomboid" / "Workshop" / ROOT.name
+STAGING = Path(os.environ.get("PZ_STAGING") or Path.home() / "Zomboid" / "Workshop" / ROOT.name)
 GENERATED_FILES = ("GeneratedRadios.txt", "_radios_manifest.txt")
 VISIBILITIES = {"public": 0, "friendsOnly": 1, "private": 2, "unlisted": 3}
 POLL_SECONDS = 1.0
@@ -89,14 +91,15 @@ def submit(lib, ugc, utils, handle, note):
     lib.SteamAPI_ISteamUtils_GetAPICallResult(utils, call, ctypes.byref(result), ctypes.sizeof(result),
                                               SUBMIT_ITEM_UPDATE_RESULT, ctypes.byref(failed))
     print("EResult:", result.result, "| needs legal agreement:", result.needsLegalAgreement, "| item:", result.itemId)
-    print("EResult 1 means OK, anything else is Steam's reason for refusing the update.")
+    if failed.value or result.result != 1:
+        sys.exit(f"Steam refused the update, EResult {result.result} (1 means OK)")
 
 
 def main():
     """Prepares the update, and submits it only when --submit is passed."""
     fields = read_fields(STAGING / "workshop.txt")
     item_id, mod_id, version = fields["id"][0], mod_info_value("id"), mod_info_value("modversion")
-    description = "\n".join(fields["description"]) + f"\n\nWorkshop ID: {item_id}\nMod ID: {mod_id}"
+    description = sources.published_description((STAGING / "workshop.txt").read_text(encoding="utf-8"), mod_id)
     note = sources.change_note(version)
     refuse_generated_files()
 
