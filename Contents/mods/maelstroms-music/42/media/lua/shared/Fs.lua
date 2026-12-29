@@ -37,29 +37,7 @@ function MaelstromMusic.Fs.listFilesFrom(modId, relativePath)
     return files
 end
 
--- Reads a file of this mod, see readFileFrom.
-function MaelstromMusic.Fs.readFile(relativePath)
-    return MaelstromMusic.Fs.readFileFrom(MaelstromMusic.MOD_ID, relativePath)
-end
-
 -- Lists a directory of this mod, see listFilesFrom.
 function MaelstromMusic.Fs.listFiles(relativePath)
     return MaelstromMusic.Fs.listFilesFrom(MaelstromMusic.MOD_ID, relativePath)
-end
-
--- Writes content into this mod's common folder, replacing the file, and returns whether it succeeded.
-function MaelstromMusic.Fs.writeFile(relativePath, content)
-    local ok, writer = pcall(getModFileWriter, MaelstromMusic.MOD_ID, relativePath, true, false)
-    if not ok or not writer then
-        return false
-    end
-    local ok2 = pcall(function()
-        writer:write(content)
-        writer:close()
-    end)
-    if not ok2 then
-        pcall(function() writer:close() end)
-        return false
-    end
-    return true
 end

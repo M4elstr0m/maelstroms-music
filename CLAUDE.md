@@ -20,6 +20,7 @@ CHANGELOG.md                 single source of the release notes and the Workshop
 README.md, ADDONS.md         user and addon author documentation
 docs/                        developer notes: ENGINE_NOTES.md, HANDOFF.md, adr/ (not shipped to the Workshop)
 tools/fmod-lab/              offline FMOD probes (pan and occlusion), see its README
+tools/game-harness/          runs the real game unattended and measures what the mod plays, see its README
 tools/lua-tests/             stubbed engine tests of the scanner, playback, music and json logic
 tools/workshop/              builds workshop.txt and the change note from the sources above, see its README
 ```
@@ -32,10 +33,11 @@ A module is a file that fills one table of the `MaelstromMusic` namespace. When 
 
 - `shared/Namespace.lua`: the `MaelstromMusic` table, the area tables, directory names, shared constants (`FREQ_STEP`, `AUDIOFILE_EXTENSIONS`).
 - `shared/Json.lua` and `Json/Scalars.lua`: hand written JSON decoder (the Lua sandbox has none), strings and numbers in the submodule.
-- `shared/Fs.lua`: file access through `getModFileReader`, `listFilesInModDirectory`, `getModFileWriter`.
+- `shared/Fs.lua`: read only file access through `getModFileReader` and `listFilesInModDirectory` (42.23 removed the writer).
+- `shared/SoundRegistry.lua`: registers the sounds in the game's memory and again when the game drops them, no file is written (ADR 0011).
 - `shared/Hash.lua`: the stable string hash behind frequency slots and device windows.
 - `shared/Frequency.lua`: deterministic frequency assignment (hash plus linear probing over a universal band then an extended band). Fixed `frequency` values are reserved first.
-- `shared/Scanner/`: one module per step of the scan. `Scanner.lua` runs it: sources, then `Stations.lua` (radios, TVs, the one background set), `Merge.lua` (`mergeTracks`), `Pools.lua` (main menu and game over pools), `Station.lua` (validates one JSON file), `Tracks.lua` (playable files of a folder), then frequencies, `Runtime.lua` (the station tables the game reads), `Sequences.lua` (`sequences` gating) and `Sync.lua` (regenerates the sound script when the manifest changed, built by `Script.lua`).
+- `shared/Scanner/`: one module per step of the scan. `Scanner.lua` runs it: sources, then `Stations.lua` (radios, TVs, the one background set), `Merge.lua` (`mergeTracks`), `Pools.lua` (main menu and game over pools), `Station.lua` (validates one JSON file), `Tracks.lua` (playable files of a folder), then frequencies, `Runtime.lua` (the station tables the game reads), `Sequences.lua` (`sequences` gating) and `Script.lua` (the sound of each track).
 - `shared/Addons/`: addon discovery (`getActivatedMods`, `require=maelstromsmusic`, `maelstroms-music-addon.json` marker with `apiVersion`).
 - `client/Sound.lua`: facade of `Sound/`: `Core.lua` wraps an FMOD emitter, `Fading.lua` and `Spatial.lua` add the fades and the positioning. `Fader.lua` is the linear ramp behind the fades.
 - `client/Playback/`: radio and TV engine. `Hooks.lua` wraps vanilla radio actions and preset loading. `Device.lua` starts tracks and adopts muted entries, with `Device/Mode.lua` (held, vehicle, world), `Location.lua`, `Voices.lua` (the main sound and its companion) and `Orphans.lua`. `Tick.lua` runs the update loop, with `Tick/Lifecycle.lua` (vanished devices, track end) and `Tick/Volume.lua` (range, dropoff, stage). `Staging.lua`, `Stage.lua`, `Occlusion.lua` and `ListenerFrame.lua` implement the stereo safe positioning. `PickQueue.lua` is the 2 track lookahead shared with the backgrounds. `Discovery.lua` finds powered devices near the player, `Warmup.lua` pre-decodes tracks, `Cache.lua` and `DeviceRange.lua` hold state helpers.
@@ -47,7 +49,7 @@ A module is a file that fills one table of the `MaelstromMusic` namespace. When 
 - `client/Options.lua`: the mod options page (`PZAPI.ModOptions`) and typed accessors for its values.
 - `server/Channels.lua`: registers each station as a `DynamicRadioChannel`.
 
-Design principles: never modify base game files, work through Lua and generated sound scripts only, keep content declarative (JSON plus folders), prefer opt-in behaviour over opt-out when an action could silently discard an author's configuration.
+Design principles: never modify base game files, work through Lua and sounds registered at runtime only, keep content declarative (JSON plus folders), prefer opt-in behaviour over opt-out when an action could silently discard an author's configuration.
 
 ## Code standards
 
@@ -78,7 +80,7 @@ Lua runs on Kahlua (a Lua 5.1 style VM embedded in the game), not stock Lua:
 2. Do not guess engine behaviour. Decompile the game and read the bytecode (see "Decompiling the game"). Do not hesitate to do this, it is how most real root causes were found.
 3. After a fix, state its blast radius on the other audio systems (radios, backgrounds, main menu). Several early fixes regressed other systems.
 4. Check @docs/ENGINE_NOTES.md "Approaches that failed" before proposing a design, to avoid repeating a dead end.
-5. Syntax check every edited Lua file: `luac5.1 -p <file>`, and run every `lua5.1 tools/lua-tests/<name>_test.lua` from the repository root (stubbed engine, assertions on the logic, `TRACE=1` prints the state at each step to compare two versions of a refactor). Anything about sound is checked with `tools/fmod-lab`. Then verify in game and read the console log.
+5. Syntax check every edited Lua file: `luac5.1 -p <file>`, and run every `lua5.1 tools/lua-tests/<name>_test.lua` from the repository root (stubbed engine, assertions on the logic, `TRACE=1` prints the state at each step to compare two versions of a refactor). Anything about sound is checked with `tools/fmod-lab`, and end to end with `tools/game-harness`, which runs the real game unattended and measures its output (both views, see its README). Then verify in game and read the console log.
 
 ## Decompiling the game
 
@@ -120,8 +122,8 @@ Every `feat` or `fix` has its own issue, its own branch and its own pull request
 - The active mod list is `~/Zomboid/mods/default.txt`. Logs are `~/Zomboid/console.txt` and `~/Zomboid/Logs/`.
 - A mod ID must exist only once. If the maintainer is subscribed to their own published item, unsubscribe it (or disable it) while testing a local copy, otherwise two copies with the same ID compete.
 - Never symlink a mod into `~/Zomboid/Workshop` or `~/Zomboid/mods`. The game resolves mod directories with `getCanonicalFile()` when it loads scripts, so a mod reached through a symlink loses its script files and its sounds stay silent (see @docs/ENGINE_NOTES.md).
-- Edit in this repository and deploy by copying `Contents/`, `workshop.txt` and `preview.png` into `~/Zomboid/Workshop/<item>/` as real files, with the sync script kept in the parent workspace folder outside the repository (`sync-mods.sh`). The files the game generates at runtime (`GeneratedRadios.txt`, `_radios_manifest.txt`) survive a sync.
-- Before uploading to the Workshop run `sync-mods.sh release maelstroms-music` instead: it leaves out the two generated files, which would otherwise ship the maintainer's addon stations. A running game regenerates them, so run it right before the upload. The game's uploader cannot show its confirmation box inside the Steam Linux runtime and fails with a generic error (ADR 0010), so `python3 tools/workshop/steam_publish.py` (dry run by default, `--submit` to publish) does the update through the Steam API, only run `--submit` when the maintainer asked for it. Go back to a plain `sync-mods.sh` afterwards.
+- Edit in this repository and deploy by copying `Contents/`, `workshop.txt` and `preview.png` into `~/Zomboid/Workshop/<item>/` as real files, with the sync script kept in the parent workspace folder outside the repository (`sync-mods.sh`). Versions up to 1.1.2 generated `GeneratedRadios.txt` and `_radios_manifest.txt` in the mod folder, leftovers survive a sync and are no longer read by the mod.
+- Before uploading to the Workshop run `sync-mods.sh release maelstroms-music` instead: it leaves out the two leftover generated files, which would otherwise ship the maintainer's addon stations. The game's uploader cannot show its confirmation box inside the Steam Linux runtime and fails with a generic error (ADR 0010), so `python3 tools/workshop/steam_publish.py` (dry run by default, `--submit` to publish) does the update through the Steam API, only run `--submit` when the maintainer asked for it. Go back to a plain `sync-mods.sh` afterwards.
 - Always keep the game folder in sync: run the sync script after every change to the working tree (an edit, a branch switch, a merge, a pull), and finish a task by running it from an up to date `main`. The maintainer must never have to ask for it, and a task is not done while `sync-mods.sh status` reports a missing or symlinked item.
 
 ## Related repositories

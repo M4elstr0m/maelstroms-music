@@ -2,7 +2,16 @@
 
 Where the project stands, what is verified, and what comes next. Update this file at the end of every working session. Decisions and their reasoning are in [adr/README.md](adr/README.md), verified engine facts in [ENGINE_NOTES.md](ENGINE_NOTES.md).
 
-## Snapshot (2026-11-02)
+## Snapshot (2026-12-29)
+
+- Project Zomboid 42.23 broke every new install of 1.1.2: `getModFileWriter` is gone, so no sound script was written (ADR 0011). Branch `fix/register-sounds-in-memory` registers the sounds in memory instead. Not merged, not published. Next: version 1.1.3, merge, publish, when the maintainer asks.
+- Radios silent inside a vehicle were KnoxInventory muting every sound whose category says "music" (ENGINE_NOTES, third party interaction). Radio and TV sounds now use `Maelstrom Radio`. Read from its code, never run: its jar awaited the maintainer's ZombieBuddy approval, so confirming with KnoxInventory enabled is the one open check.
+- The nearby device scan missed televisions (they are not radios in the engine), so a TV switched on or left on was silent until the channel was changed. Fixed, seen in game in the harness, which now also covers a placed radio and TV through the radio actions.
+- Never exercised anywhere: walls and floors, driving, walking out of range, a track ending and the next one starting, quit to menu and reload, multiplayer, a subscribed Workshop install.
+- `tools/game-harness` runs the real game unattended and measures its output. On 2026-12-29 menu theme, background, car inside and outside, held radio and game over were heard in the vanilla view and in Viewpoint first person, and with the maintainer's mod list (without KnoxInventory) in Viewpoint's isometric view. Outside the car without stereo safe positioning is silent on PulseAudio in the vanilla view, the known truncation (ADR 0009).
+- On 42.23 an old install keeps playing only from its leftover generated script, do not delete it until 1.1.3 is installed.
+
+## Earlier snapshot (2026-11-02)
 
 - Version `1.1.2` is the live Workshop version (published 2026-11-02 with `tools/workshop/steam_publish.py`, the game's uploader cannot ask its confirmation box on this Linux setup, ADR 0010). Tag `v1.1.2` exists locally. `v1.1.1` (the module split, GitHub only) is tagged and released on GitHub, and 1.1.2 carries its changes to the Workshop. Never move a pushed tag.
 - The maintainer's GitHub account was suspended on 2026-11-02, so nothing after `v1.1.1` (`93bcc99`) is pushed: local `main` is ahead of `origin/main`, the `v1.1.2` tag is not pushed, and there is no GitHub release for 1.1.2. When the account is back: push `main` and the tag, then create the release with `gh release create` (see `tools/workshop/README.md`). The Workshop page links a Discord server for support meanwhile.

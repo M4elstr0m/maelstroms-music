@@ -1,0 +1,6 @@
+name=Maelstrom's Music test harness
+id=mmharness
+description=Test only. Starts a new world by itself and drives radios for tools/game-harness/run.py.
+modversion=1.0.0
+versionMin=42.20.0
+require=maelstromsmusic

@@ -14,5 +14,6 @@ Each record states what was decided, why, what was tried and rejected, and the e
 | [0008](0008-workflow-and-releases.md) | Workflow, merges and releases | Accepted |
 | [0009](0009-stereo-safe-positioning.md) | Stereo safe positioning | Accepted, opt-in |
 | [0010](0010-workshop-page-from-single-sources.md) | Workshop page and change notes from single sources | Accepted |
+| [0011](0011-sounds-registered-in-memory.md) | Sounds registered in memory | Accepted, awaiting in game test |
 
 Current state and open work live in [../HANDOFF.md](../HANDOFF.md), verified engine facts in [../ENGINE_NOTES.md](../ENGINE_NOTES.md).

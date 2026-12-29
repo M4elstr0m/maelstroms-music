@@ -5,7 +5,12 @@ MaelstromMusic.Playback.Discovery = {}
 
 local DISCOVERY_RADIUS = 20
 
--- Starts playback on powered radios that are held, in the vehicle of the player or within 20 tiles.
+-- Whether a world object is a radio or a television, which the engine keeps as separate classes.
+local function isWorldDevice(object)
+    return instanceof(object, "IsoRadio") or instanceof(object, "IsoTelevision")
+end
+
+-- Starts playback on powered radios and televisions that are held, in the vehicle of the player or within 20 tiles.
 function MaelstromMusic.Playback.Discovery.scan()
     local player = getPlayer()
     if not player then
@@ -39,7 +44,7 @@ function MaelstromMusic.Playback.Discovery.scan()
                     local objects = sq:getObjects()
                     for i = 0, objects:size() - 1 do
                         local obj = objects:get(i)
-                        if instanceof(obj, "IsoRadio") and obj:getDeviceData() then
+                        if isWorldDevice(obj) and obj:getDeviceData() then
                             MaelstromMusic.Playback.Device.ensurePlaying(obj)
                         end
                     end

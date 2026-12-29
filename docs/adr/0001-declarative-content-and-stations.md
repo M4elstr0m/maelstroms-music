@@ -9,7 +9,7 @@ The goal is a framework where players and addon authors add radios, TV channels,
 ## Decision
 
 - Content is a JSON file plus a sibling folder of the same name under `common/media/{radios,televisions,backgrounds,mainmenu,deaths}/`. Addons use the identical convention, discovered through `getActivatedMods`, `require=maelstromsmusic` and a `common/maelstroms-music-addon.json` marker with an `apiVersion`.
-- The scanner turns every track into a generated sound script (`GeneratedRadios.txt`) and every radio or TV station into a `DynamicRadioChannel`, so vanilla radios, TVs, car radios and presets work without any custom UI. A manifest text is diffed to know when to regenerate and call `reloadSoundFiles()`. `SCRIPT_SCHEMA_VERSION` forces regeneration when the generator output changes.
+- The scanner turns every track into a sound and every radio or TV station into a `DynamicRadioChannel`, so vanilla radios, TVs, car radios and presets work without any UI of the mod. The sounds were first written to a generated script, they are now registered in memory (0011).
 - Frequencies are assigned by a deterministic hash with linear probing over a universal band then an extended band, so a station keeps its frequency across restarts. A fixed `frequency` is reserved first. The dial steps in 0.2 MHz.
 - `mergeTracks` is opt-in and compares titles, so two addons never merge by accident. `sequences` (before and after) force a track order and gate the "after" tracks; cycles are logged, never silently broken.
 - The background soundtrack is exclusive (the base mod wins, then addons by mod id); radios, TVs, the main menu theme and game over music always merge.

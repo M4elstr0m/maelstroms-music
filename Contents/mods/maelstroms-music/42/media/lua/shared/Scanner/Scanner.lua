@@ -1,11 +1,12 @@
 require "Namespace"
 require "Log"
 require "Safe"
+require "SoundRegistry"
 require "Frequency"
 require "Addons/AddonDiscovery"
 require "Scanner/Stations"
 require "Scanner/Runtime"
-require "Scanner/Sync"
+require "Scanner/Script"
 
 if not MaelstromMusic.Broadcasts then MaelstromMusic.Broadcasts = {} end
 if not MaelstromMusic.Backgrounds then MaelstromMusic.Backgrounds = {} end
@@ -86,8 +87,7 @@ local function logCount()
     MaelstromMusic.Log.write(count .. " station(s) loaded.")
 end
 
--- Scans all sources, assigns frequencies, publishes the runtime tables and regenerates
--- the sound script when the manifest changed.
+-- Scans all sources, assigns frequencies, publishes the runtime tables and registers the sounds.
 function MaelstromMusic.Scanner.run()
     MaelstromMusic.Safe.call("scan failed", function()
         local sources = buildSources()
@@ -99,7 +99,7 @@ function MaelstromMusic.Scanner.run()
         local frequencyByStationId = assignFrequencies(tunableIds, fixedFrequencyByStationId)
 
         publish(stations, stationIds, tunableIds, frequencyByStationId)
-        MaelstromMusic.Scanner.Sync.run(stations, stationIds)
+        MaelstromMusic.SoundRegistry.register(MaelstromMusic.Scanner.Script.definitions(stations, stationIds))
         logCount()
 
         MaelstromMusic.ScanComplete = true
