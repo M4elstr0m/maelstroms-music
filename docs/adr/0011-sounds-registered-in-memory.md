@@ -1,6 +1,6 @@
 # 0011 Sounds registered in memory
 
-Status: Accepted, awaiting the in game test on 42.23.
+Status: Accepted, seen working in game on 42.23 with `tools/game-harness`.
 
 ## Context
 
