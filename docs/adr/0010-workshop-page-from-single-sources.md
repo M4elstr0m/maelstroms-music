@@ -1,6 +1,6 @@
 # 0010 Workshop page and change notes from single sources
 
-Status: Accepted. The in game uploader is the default publishing step, `tools/workshop/steam_publish.py` is the fallback that was needed for 1.1.0, SteamCMD is recorded as an option and not adopted.
+Status: Accepted. Releases run through `just release` (`tools/release.sh`), which uploads an export of the committed files with `tools/workshop/steam_publish.py`. The in game uploader, first meant as the default, fails on the maintainer's machine (see below). SteamCMD is not used.
 
 ## Context
 

@@ -13,11 +13,13 @@ One source for the Workshop page and one for the change notes, so nothing is cop
 ## Publishing a release
 
 1. Move the entries of `## [Unreleased]` in `CHANGELOG.md` under a new `## [X.Y.Z] - YYYY-MM-DD` heading and set `modversion` in `mod.info` to `X.Y.Z`. `python3 tools/workshop/build.py draft` lists the merged `feat` and `fix` commits since the last tag as a starting point.
-2. Edit `workshop/description.md` if the page changes (the roadmap, for example).
-3. `python3 tools/workshop/build.py build`, then `python3 tools/workshop/build.py check`.
-4. `python3 tools/workshop/build.py changenote --version X.Y.Z --copy` puts the change note on the clipboard (`wl-copy`, `xclip` or `xsel`). Without `--copy` it is printed.
-5. Run `sync-mods.sh release maelstroms-music` from the workspace folder (on the maintainer's Linux machine use `steam_publish.py` instead of the game's uploader, see "Publishing without the game's dialog") (it copies like `sync` but leaves out `GeneratedRadios.txt` and `_radios_manifest.txt`, which the game generates from the maintainer's addons and must not be uploaded), open the game's Workshop uploader (Mods > Workshop > Update existing item): the title, description, tags and visibility are filled from `workshop.txt`. On the change note step, paste the clipboard.
-6. After the upload succeeded, tag with `git tag -a vX.Y.Z` when asked, run a normal `sync-mods.sh` again and start the game twice so it regenerates the two files. For GitHub release notes, `python3 tools/workshop/build.py release-notes --version X.Y.Z`.
+2. Edit `workshop/description.md` if the page changes (the roadmap, for example), then `just build`.
+3. Merge that into `main`, with the Steam client running and `gh` logged in.
+4. `just release` is a dry run: it runs the tests, checks GitHub and the live Workshop page, prepares the Steam update without submitting it and prints the change note.
+5. `just release --publish` publishes the Workshop update, then tags `vX.Y.Z`, pushes and creates the GitHub release. It stops before tagging if Steam refuses the update.
+6. If Steam accepted but a GitHub step failed, `just release --github-only` finishes it.
+
+The upload folder is exported from the committed files, so the files the game generates and anything uncommitted never reach the Workshop, and the game may stay open. `just release` refuses to run when the live page matches no version this repository published (`live_page.py`), which means it was edited on Steam: copy the edit into `workshop/description.md` first.
 
 ## The Markdown subset
 
@@ -51,16 +53,14 @@ Line breaks are kept exactly as written, so there is no paragraph reflow. A blan
 
 The game's uploader asks for a confirmation through an operating system message box before it does anything (`TinyFileDialogs`, "WARNING: Steam Workshop upload requested!"). Inside the Steam Linux runtime that box most likely never appears, the call returns false and the screen says "error requesting Steam to update the item" without a single Steam request being made (reasoning and evidence in [ADR 0010](../../docs/adr/0010-workshop-page-from-single-sources.md)). `steam_publish.py` makes the same Steam calls through the game's own `libsteam_api.so` and the Steam session that is logged in (no password), then submits and prints Steam's `EResult` (1 is OK, anything else is Steam's reason).
 
-1. `sync-mods.sh release maelstroms-music`, immediately before the next step. A running game regenerates `GeneratedRadios.txt` and `_radios_manifest.txt` inside the upload folder, and the script refuses to run while they are there.
+`just release` runs it for you. By hand:
+
+1. Put the files to upload in a folder and point `PZ_STAGING` at it. Without it the folder written by `sync-mods.sh release maelstroms-music` is used, and the script refuses one holding `GeneratedRadios.txt` or `_radios_manifest.txt`.
 2. `python3 tools/workshop/steam_publish.py` is a dry run: it prints the item, the title and the sizes, prepares the update and submits nothing.
-3. `python3 tools/workshop/steam_publish.py --submit` publishes the title, description (with the `Workshop ID` and `Mod ID` lines the game would append), tags, visibility, content, preview and the change note of the `mod.info` version. Only the changed files are transferred.
+3. `python3 tools/workshop/steam_publish.py --submit` publishes the title, description (with the `Workshop ID` and `Mod ID` lines the game would append), tags, visibility, content, preview and the change note of the `mod.info` version. Only the changed files are transferred. It exits with an error when Steam refuses.
 
 `PZ_NATIVES` points at the game's `natives` folder when the game is not in the default Steam library. SteamCMD is not used.
 
 ## The GitHub release
 
-The page of a release keeps one strict layout, kept in `workshop/github-release.md` (four centred headings: the version and item title, the tagline, the star request, the Workshop link) with no changelog in the body. `build.py github-release` prints the body and `--title` prints the title (`v<mod.info version> - <item title>`). After the Workshop upload and the tag:
-
-```bash
-gh release create vX.Y.Z --verify-tag --latest --title "$(python3 tools/workshop/build.py github-release --title)" --notes "$(python3 tools/workshop/build.py github-release)"
-```
+The page of a release keeps one strict layout, kept in `workshop/github-release.md` (four centred headings: the version and item title, the tagline, the star request, the Workshop link) with no changelog in the body. `build.py github-release` prints the body and `--title` prints the title (`v<mod.info version> - <item title>`). `just release` creates it from these, marked as the latest.

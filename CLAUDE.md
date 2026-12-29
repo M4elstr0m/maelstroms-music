@@ -20,6 +20,8 @@ CHANGELOG.md                 single source of the release notes and the Workshop
 README.md, ADDONS.md         user and addon author documentation
 docs/                        developer notes: ENGINE_NOTES.md, HANDOFF.md, adr/ (not shipped to the Workshop)
 tools/fmod-lab/              offline FMOD probes (pan and occlusion), see its README
+justfile                     test, harness and release recipes (just --list)
+tools/release.sh             the release steps behind just release
 tools/game-harness/          runs the real game unattended and measures what the mod plays, see its README
 tools/lua-tests/             stubbed engine tests of the scanner, playback, music and json logic
 tools/workshop/              builds workshop.txt and the change note from the sources above, see its README
@@ -123,7 +125,7 @@ Every `feat` or `fix` has its own issue, its own branch and its own pull request
 - A mod ID must exist only once. If the maintainer is subscribed to their own published item, unsubscribe it (or disable it) while testing a local copy, otherwise two copies with the same ID compete.
 - Never symlink a mod into `~/Zomboid/Workshop` or `~/Zomboid/mods`. The game resolves mod directories with `getCanonicalFile()` when it loads scripts, so a mod reached through a symlink loses its script files and its sounds stay silent (see @docs/ENGINE_NOTES.md).
 - Edit in this repository and deploy by copying `Contents/`, `workshop.txt` and `preview.png` into `~/Zomboid/Workshop/<item>/` as real files, with the sync script kept in the parent workspace folder outside the repository (`sync-mods.sh`). Versions up to 1.1.2 generated `GeneratedRadios.txt` and `_radios_manifest.txt` in the mod folder, leftovers survive a sync and are no longer read by the mod.
-- Before uploading to the Workshop run `sync-mods.sh release maelstroms-music` instead: it leaves out the two leftover generated files, which would otherwise ship the maintainer's addon stations. The game's uploader cannot show its confirmation box inside the Steam Linux runtime and fails with a generic error (ADR 0010), so `python3 tools/workshop/steam_publish.py` (dry run by default, `--submit` to publish) does the update through the Steam API, only run `--submit` when the maintainer asked for it. Go back to a plain `sync-mods.sh` afterwards.
+- Releases go through the `justfile`: `just release` is a dry run, `just release --publish` publishes to the Steam Workshop, then tags and creates the GitHub release, and `just release --github-only` finishes one whose GitHub step failed. Only publish when the maintainer asked for it. The upload is exported from the committed files. The game's own uploader fails on this machine (ADR 0010). Steps in `tools/workshop/README.md`.
 - Always keep the game folder in sync: run the sync script after every change to the working tree (an edit, a branch switch, a merge, a pull), and finish a task by running it from an up to date `main`. The maintainer must never have to ask for it, and a task is not done while `sync-mods.sh status` reports a missing or symlinked item.
 
 ## Related repositories
